@@ -94,11 +94,16 @@ export async function ensureMusic(ws: Workspace, episodeDir: string, prompt: str
   return file;
 }
 
+/** How much the music comes up after the last word, and how fast. */
+export const OUTRO_LIFT_DB = 9;
+const OUTRO_RISE_SECONDS = 0.5;
+
 /**
  * voice.wav + music + effects → audio/mix.wav (48 kHz stereo, at the platform loudness). The music sits
- * `under_voice_lu` under the voice and is ducked further by the voice itself; it fades out with the video.
+ * `under_voice_lu` under the voice and is ducked further by the voice itself. After the last word it comes up
+ * `OUTRO_LIFT_DB` for the hold, then fades out with the video, so the video ends on the music, not on the last word.
  */
-export function mixEpisodeAudio(ws: Workspace, episodeDir: string, voiceWav: string, music: string | null, beats: Pick<BeatTiming, "start">[], seconds: number): string {
+export function mixEpisodeAudio(ws: Workspace, episodeDir: string, voiceWav: string, music: string | null, beats: Pick<BeatTiming, "start" | "end">[], seconds: number): string {
   const cfg = ws.config.music;
   const audio = ws.config.audio;
   const sr = audio.sample_rate;
@@ -108,6 +113,9 @@ export function mixEpisodeAudio(ws: Workspace, episodeDir: string, voiceWav: str
     lengths[name] = probe(sfxFile(name)).duration;
   }
   const cues = sfxCues(beats, lengths);
+  const speechEnd = beats.at(-1)!.end;
+  if (!(speechEnd < seconds)) throw new EngineError(`The video (${seconds}s) must run past its last word (${speechEnd}s) to end on the music.`);
+  const fadeFrom = Math.max(speechEnd + OUTRO_RISE_SECONDS, seconds - 1.5);
   const voiceLufs = measureLoudness(voiceWav).integratedLufs;
   const d = seconds.toFixed(3);
   const inputs = ["-i", voiceWav];
@@ -118,8 +126,10 @@ export function mixEpisodeAudio(ws: Workspace, episodeDir: string, voiceWav: str
     inputs.push("-i", music);
     graph.push(
       `[1]aresample=${sr},aformat=channel_layouts=stereo,atrim=0:${d},apad=whole_dur=${d},` +
-        `afade=t=in:d=0.05,afade=t=out:st=${Math.max(0, seconds - 1.5).toFixed(3)}:d=1.5,volume=${gain.toFixed(2)}dB[bed]`,
-      `[bed][key]sidechaincompress=threshold=0.03:ratio=2:attack=30:release=600[music]`,
+        `afade=t=in:d=0.05,volume=${gain.toFixed(2)}dB[bed]`,
+      `[bed][key]sidechaincompress=threshold=0.03:ratio=2:attack=30:release=600,` +
+        `volume=eval=frame:volume='pow(10,${OUTRO_LIFT_DB}/20*clip((t-${speechEnd.toFixed(3)})/${OUTRO_RISE_SECONDS},0,1))',` +
+        `afade=t=out:st=${fadeFrom.toFixed(3)}:d=${(seconds - fadeFrom).toFixed(3)}[music]`,
     );
     layers.push("[music]");
   } else {

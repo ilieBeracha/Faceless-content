@@ -121,7 +121,9 @@ Fail the script for any of these, naming the beat:
    moral or pep talk to the viewer) or closes on a pun or wise-sounding line instead of the result. Or it isn't tight:
    the result isn't the last sentence (a further fact or aftermath comes after it), or the last beat spends a setup
    sentence the result could carry on its own ("they hid the prices. And suddenly, they preferred the cheapest" →
-   "without the prices, they picked the cheapest one").
+   "without the prices, they picked the cheapest one"). Or it doesn't close what the hook opened: the last sentence
+   repeats a result an earlier beat already gave (in other words too), or brings a new fact that opens something else,
+   so the story trails off instead of ending.
 
 7. **Said twice.** A beat tells the viewer something an earlier beat already told them (the turn explained again in the
    last beat, the same fact in other words), so the story stops moving. The hook may state the result the turn then shows;

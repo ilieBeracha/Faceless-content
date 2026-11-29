@@ -13,6 +13,7 @@
  *
  * One job runs at a time. A job that fails is recorded on its order and is not retried by itself.
  */
+import { spawn } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, symlinkSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { join } from "node:path";
@@ -229,6 +230,52 @@ export const apiWriter = (llm: ApiLlm): Writer => ({
   captions: async (ws, slug, episode) => {
     const ep = loadEpisode(ws, slug, episode);
     await bakeCaptions(ws, ep, readScript(ep), { log: (line) => console.log(line) });
+  },
+});
+
+/** A video step for job.ts to run in its own process. */
+export type Job =
+  | { kind: "video"; root: string; llm: ApiLlm; slug: string; series: string; pick: VideoPick; captions: CaptionSettings }
+  | { kind: "captions"; root: string; llm: ApiLlm; slug: string; episode: string };
+
+/**
+ * Runs `job` in a child process (job.ts) and returns its result: the engine's ffmpeg, voice and render steps block
+ * the process they run in, so they must not run in the web server's. Its log lines are passed on; its error is thrown here.
+ */
+export function runJob(job: Job): Promise<unknown> {
+  return new Promise((done, fail) => {
+    const child = spawn(process.execPath, [...process.execArgv, join(import.meta.dirname, "job.ts"), JSON.stringify(job)], { stdio: ["ignore", "pipe", "pipe"] });
+    let last = "";
+    let err = "";
+    let partial = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      const lines = (partial + chunk).split("\n");
+      partial = lines.pop()!;
+      for (const line of lines) {
+        if (line.startsWith("JOB-")) last = line;
+        else console.log(line);
+      }
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      process.stderr.write(chunk);
+      err = (err + chunk).slice(-2000);
+    });
+    child.on("error", fail);
+    child.on("close", (code) => {
+      if (partial.startsWith("JOB-")) last = partial;
+      if (last.startsWith("JOB-RESULT ")) return done(JSON.parse(last.slice("JOB-RESULT ".length)));
+      if (last.startsWith("JOB-ERROR ")) return fail(new Error(JSON.parse(last.slice("JOB-ERROR ".length)) as string));
+      fail(new Error(`The ${job.kind} job stopped (exit code ${code}) without a result.${err.trim() ? ` Last output: ${err.trim().split("\n").slice(-5).join(" ")}` : ""}`));
+    });
+  });
+}
+
+/** apiWriter, with the video and captions steps run in their own process so the site keeps answering while they work. */
+export const isolatedWriter = (llm: ApiLlm): Writer => ({
+  ...apiWriter(llm),
+  video: async (ws, slug, series, pick, captions) => (await runJob({ kind: "video", root: ws.root, llm, slug, series, pick, captions })) as Awaited<ReturnType<VideoMaker>>,
+  captions: async (ws, slug, episode) => {
+    await runJob({ kind: "captions", root: ws.root, llm, slug, episode });
   },
 });
 

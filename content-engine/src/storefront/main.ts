@@ -22,7 +22,7 @@
 import { channelExists } from "../core/channels.ts";
 import { ENGINE_DIR, Workspace } from "../core/workspace.ts";
 import { AccountStore } from "./accounts.ts";
-import { Builder, apiWriter, buildWorkspace, type ApiLlm } from "./builder.ts";
+import { Builder, buildWorkspace, isolatedWriter, type ApiLlm } from "./builder.ts";
 import { loadCatalog } from "./catalog.ts";
 import { googleSignIn } from "./google.ts";
 import { createAdminServer, createPublicServer } from "./server.ts";
@@ -49,7 +49,7 @@ const llmKey = llm === "anthropic" ? "ANTHROPIC_API_KEY" : "GEMINI_API_KEY";
 if (autoBuild && !process.env[llmKey]) throw new Error(`STOREFRONT_AUTOBUILD=1 with STOREFRONT_LLM=${llm} needs ${llmKey}: automatic builds are written by that API.`);
 const perDay = Number(process.env.STOREFRONT_BUILDS_PER_DAY ?? 20);
 if (!Number.isInteger(perDay) || perDay < 1) throw new Error("STOREFRONT_BUILDS_PER_DAY must be a whole number of 1 or more.");
-const builder = autoBuild ? new Builder(store, buildWorkspace(ENGINE_DIR, ws.path("storefront", "workspace")), apiWriter(llm), perDay) : null;
+const builder = autoBuild ? new Builder(store, buildWorkspace(ENGINE_DIR, ws.path("storefront", "workspace")), isolatedWriter(llm), perDay) : null;
 const options = {
   ws,
   libraryDir: ENGINE_DIR,

@@ -51,7 +51,7 @@ the person asked for.
 A second reader judges the voiceover and what each shot shows, before anyone checks facts or anything is voiced or
 paid for: does it argue a point through the person with something at stake, in the order it happened, with everything
 introduced before it is referred to, a "why" for every surprising act and conclusion, and a tight ending on what
-happened (the result last, no preaching, no pun), with nothing said twice and no padding, and do the shots show what
+happened (the result last, closing what the hook opened, no preaching, no pun), with nothing said twice and no padding, and do the shots show what
 their own words say (no stand-ins, no "same person" across shots)? Only those nine fail a script. It writes `script-review.json` (`verdict`, `issues` with beat, problem,
 fix), bound to the exact `script.json`. A fail stops the episode until the script is fixed; any change to the script is
 reviewed again. Each fail is kept in `script-review-history.json`, and the next reviewer reads them: it may not ask to

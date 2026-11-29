@@ -53,6 +53,17 @@ const SafeAreaOverlay: React.FC<{ props: EpisodeProps }> = ({ props }) => {
   return <div style={{ position: "absolute", left: s.x, top: s.y, width: s.w, height: s.h, border: "4px dashed rgba(255,60,60,0.9)", boxSizing: "border-box", pointerEvents: "none" }} />;
 };
 
+/** Seconds the picture takes to fade to black at the very end, so the video closes instead of stopping. */
+export const END_FADE_SECONDS = 0.6;
+
+const EndFade: React.FC<{ props: EpisodeProps }> = ({ props }) => {
+  const frame = useCurrentFrame();
+  const fadeFrames = Math.round(END_FADE_SECONDS * props.fps);
+  const from = props.durationInFrames - fadeFrames;
+  if (frame < from) return null;
+  return <AbsoluteFill style={{ background: "#000", opacity: Math.min(1, (frame - from + 1) / fadeFrames), pointerEvents: "none" }} />;
+};
+
 /** The one composition every channel uses. What it shows comes entirely from the episode's props. */
 export const Episode: React.FC<EpisodeProps> = (props) => {
   const spans = useMemo(() => beatSpans(props), [props]);
@@ -70,6 +81,7 @@ export const Episode: React.FC<EpisodeProps> = (props) => {
       })}
       {props.renderSkills.includes("render-talking-character") && <CharacterLayer props={props} spans={spans} />}
       {props.captionsSkill && <Captions props={props} />}
+      <EndFade props={props} />
       {props.audioFile && <Html5Audio src={staticFile(props.audioFile)} />}
       {props.showSafeAreas && <SafeAreaOverlay props={props} />}
     </AbsoluteFill>

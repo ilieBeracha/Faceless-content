@@ -30,6 +30,10 @@ series uses. You write **one file: `script.json`**. Nothing else.
      result itself, the line that lands hardest. Nothing comes after it, and no setup sentence comes before it
      that the result could carry on its own: not "In the next tasting they hid the prices. And suddenly, they
      preferred the cheapest wine." but "Without the prices, they picked the cheapest one."
+     **The ending closes what the hook opened.** The hook raised a surprise; the last sentence settles it, so the
+     viewer hears that the story is over. It is news at that point: never a result an earlier beat already gave in
+     other words (if the turn already showed it, end on what came of it), and never a new fact that opens something
+     else. Short, with the word that settles it at the end of the sentence.
    Every beat serves the point: a fact that doesn't move the story toward the turn or the takeaway is cut, however
    true. The angle is opinion and framing; anything factual inside it is a claim like any other.
 
