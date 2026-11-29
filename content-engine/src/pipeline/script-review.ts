@@ -104,8 +104,8 @@ export function scriptReviewTask(ws: Workspace, ep: EpisodeRef, series: SeriesDa
 
   const instructions = `
 Review the script \`${ws.rel(scriptPath)}\` before anyone checks its facts or anything is voiced or rendered. You are
-a reader who has never heard this story. Read only the voiceover, beat by beat, as a viewer would hear it, and judge
-it against the house rules (AGENTS.md §4), \`skills/${series.skills.script}/SKILL.md\` and this channel's Belief
+a reader who has never heard this story. Read the voiceover beat by beat, as a viewer would hear it, with what each
+beat's shots show (\`visual.shots[].show\`, where a beat has them), and judge it against the house rules (AGENTS.md §4), \`skills/${series.skills.script}/SKILL.md\` and this channel's Belief
 (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}).
 
 Fail the script for any of these, naming the beat:
@@ -118,27 +118,36 @@ Fail the script for any of these, naming the beat:
 5. **A missing why.** Someone does something surprising and the voiceover doesn't say why, or the script states a
    conclusion ("so they were real") without the reason a viewer needs to believe it.
 6. **The ending.** The last beat doesn't end on what happened: it preaches (advice, "next time…", "trust yourself", a
-   moral or pep talk to the viewer) or closes on a pun or wise-sounding line instead of the result.
+   moral or pep talk to the viewer) or closes on a pun or wise-sounding line instead of the result. Or it isn't tight:
+   the result isn't the last sentence (a further fact or aftermath comes after it), or the last beat spends a setup
+   sentence the result could carry on its own ("they hid the prices. And suddenly, they preferred the cheapest" →
+   "without the prices, they picked the cheapest one").
 
 7. **Said twice.** A beat tells the viewer something an earlier beat already told them (the turn explained again in the
    last beat, the same fact in other words), so the story stops moving. The hook may state the result the turn then shows;
    nothing after the turn repeats it.
+8. **Padding.** Words that only lead into the next thing ("he told them that…", "it turns out that…"), a reaction that
+   adds no fact ("and the scanner agreed."), or drama words ("and suddenly", "but then") instead of the thing itself.
+9. **The pictures don't show the words.** A shot's \`show\` isn't what its own words say (the people, things and place
+   they name, doing what the words say): a symbol, a metaphor or a stand-in instead, or a first shot that doesn't show
+   what the hook says. Or a shot asks for "the same" person or thing as another shot: each shot is painted on its own,
+   so it comes out as a different one; the fix keeps it in one shot.
 
-Only these seven fail a script. Wording you would merely prefer, a line a series beat suggests, a catchphrase, or anything
+Only these nine fail a script. Wording you would merely prefer, a line a series beat suggests, a catchphrase, or anything
 else outside them is not a fail.
 
-Don't judge facts, sources, visuals or anything the engine checks; a person approves the facts next. Each fix
-says exactly what to change in the voiceover, in plain words.${dossier ? ` A fix may only use facts in \`${ws.rel(researchPath(ep.dir))}\`; if the one it needs isn't there, the fix says how to say less instead.` : ""}
+Don't judge facts, sources, how a picture looks, or anything the engine checks; a person approves the facts next. Each fix
+says exactly what to change in the voiceover or a shot's \`show\`, in plain words.${dossier ? ` A fix may only use facts in \`${ws.rel(researchPath(ep.dir))}\`; if the one it needs isn't there, the fix says how to say less instead.` : ""}
 
 **Length.** The script must stay within **${lo}–${hi} spoken words**; it has ${words} now. Every fix must keep it inside:
 when a fix adds words, it says which words to cut to make room. Never ask for something that can't fit.
 ${history.length ? `
 **Earlier reviews.** ${history.length} earlier review(s) of this episode are in the context. Don't ask to undo a fix one of them
 asked for (put back what it cut, cut what it asked to add, move back what it moved). The one exception is a fix that broke
-one of the seven rules itself: then name the review and the rule. A problem an earlier review already raised and the script
+one of the nine rules itself: then name the review and the rule. A problem an earlier review already raised and the script
 now fixes is passed.
 ` : ""}
-Be strict about the seven: a fail costs a text edit now, a pass that should have failed costs a render.
+Be strict about the nine: a fail costs a text edit now, a pass that should have failed costs a render.
 
 Write \`${ws.rel(reviewPath)}\` as JSON:
 

@@ -75,14 +75,18 @@ they are painted again. A look without `world` keeps the drawn backdrops (`backd
 With a world, every beat tells its words in 1–3 shots, and takes no `elements`:
 
 ```jsonc
-{ "id": "hook", "voiceover": "I went to the hospital, and inside was a goose.",
+{ "id": "hook", "voiceover": "I went to the hospital, and a goose was sitting at the front desk.",
   "visual": { "skill": "render-themed", "shots": [
     { "show": "The host pushes open the glass doors of a small hospital, looking nervous" },
     { "at": "goose", "show": "A goose sits behind the front desk wearing a nurse's cap; the host freezes in the doorway", "camera": "push-in" }
   ] } }
 ```
 
-- `show` is **what we see acting out the words**: who does what, where, with what expression. The host is not
+- `show` is **what we see acting out the words**: who does what, where, with what expression. Paint what the
+  shot's own words say, literally: the people, things and place they name, doing what the words say they do. A
+  viewer who hears the words and sees the picture should find each in the other. No symbols, metaphors or
+  stand-ins ("a head in a scanner drinking through a tube" for "one wine, two prices"); the one exception is a beat
+  whose words are themselves a figure of speech. The first shot of the video shows exactly what the hook says. The host is not
   required: most shots show the story itself (the geese, the sugar cube, the fish). Write "the host" only when the
   host should be in the shot; it is then drawn from its picture. A channel whose shots never say "the host" needs
   no drawable host. The world's style is added by the engine; don't repeat it. A shot can also say it outright:
@@ -97,6 +101,13 @@ With a world, every beat tells its words in 1–3 shots, and takes no `elements`
 - The first shot starts with the beat. Each later shot cuts in on its `at` word, just as that word is spoken, so
   the picture changes on the word it shows. Pick the word that names the new thing ("goose").
 - One clear moment per shot: one action, few objects. Follow the story: a shot per new place, thing or turn.
+  A beat with more than one shot gives **each shot at least 5 spoken words** (the engine rejects less), so no
+  picture flashes past. Cut in early in the sentence, on the word that brings the new thing, never on a line's
+  last word; when a beat has no room for that, use fewer shots.
+- **Each shot is painted on its own, so nothing carries over between shots** except the host (drawn from its
+  picture). Never ask for "the same man", "the same glass" or "the bottle from before" in another shot: it comes
+  out as a different one. To show one person or thing changing (pleased, then bored; full, then empty), keep it in
+  one shot and mark the change with a `focus`, a label or a number on the word that brings it.
 - Pictures carry **no words**: never ask for text, signs, labels or numbers. No real people, logos, brand mascots
   or copyrighted characters.
 - Keep the bottom third calm (floor, table): the captions go there.

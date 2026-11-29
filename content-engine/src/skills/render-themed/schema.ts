@@ -306,6 +306,9 @@ export function shotCuts(shots: Shot[], words: string[]): { cuts: number[]; erro
   return { cuts, error: null };
 }
 
+/** A beat with more than one shot gives each at least this many spoken words, so no picture just flashes past. */
+export const MIN_SHOT_WORDS = 5;
+
 /** Every painted shot of a script, in order: `<beat id>-<n>` (n from 1). */
 export function shotsUsed(beats: { id: string; speaker: string; voiceover: string; visual: unknown }[]): { id: string; beat: string; speaker: string; line: string; shot: Shot }[] {
   return beats
@@ -335,6 +338,7 @@ export function checkShots(beats: { id: string; voiceover: string; visual: unkno
           const ranges = shotRanges(r.cuts, tokens.length);
           v.shots.forEach((shot, n) => {
             const [from, to] = ranges[n];
+            if (v.shots!.length > 1 && to - from < MIN_SHOT_WORDS) errors.push(`beat "${b.id}": shot ${n + 1} is on screen for only ${to - from} spoken word(s) ("${tokens.slice(from, to).join(" ")}"); give every shot of a beat at least ${MIN_SHOT_WORDS} words, by cutting in earlier or using fewer shots`);
             const ats = [shot.focus?.at, ...(shot.labels ?? []).map((l) => l.at), shot.stat?.at].filter((a): a is string => Boolean(a));
             for (const at of ats) if (animWord(tokens, from, to, at) === null) errors.push(`beat "${b.id}": shot ${n + 1} animates on "${at}", which is not spoken while that shot is on screen`);
           });

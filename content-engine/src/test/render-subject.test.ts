@@ -71,7 +71,7 @@ describe("render-subject", () => {
     const beats = [
       {
         id: "turn",
-        voiceover: "They smelled berries. Then they wrote jam.",
+        voiceover: "They smelled berries in the glass. Then they wrote jam in their notebooks.",
         visual: {
           skill: "render-themed",
           shots: [

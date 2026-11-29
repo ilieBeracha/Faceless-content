@@ -26,6 +26,10 @@ series uses. You write **one file: `script.json`**. Nothing else.
      result or the one fact that settles it ("they all described the white wine as red"), in plain words. Never
      tell the viewer what to do, feel or believe: no advice, no "next time…", no "trust yourself", no "your taste
      is enough", no moral or summary of what it all means.
+     **End tight.** The last beat is short: the result in as few words as it takes, and its last sentence is the
+     result itself, the line that lands hardest. Nothing comes after it, and no setup sentence comes before it
+     that the result could carry on its own: not "In the next tasting they hid the prices. And suddenly, they
+     preferred the cheapest wine." but "Without the prices, they picked the cheapest one."
    Every beat serves the point: a fact that doesn't move the story toward the turn or the takeaway is cut, however
    true. The angle is opinion and framing; anything factual inside it is a claim like any other.
 
@@ -46,6 +50,9 @@ series uses. You write **one file: `script.json`**. Nothing else.
    of the video tells how it happened, in order.
 3. **Write for the ear.** Short sentences. Contractions. One idea per sentence. Numbers the way people say them.
    Read it out loud in your head at the character's speed. Total words are given in the task — stay inside them.
+   **No padding.** Every sentence brings something new. Cut words that only lead into the next thing ("he told them
+   that…", "it turns out that…"), reactions that add no fact ("and the scanner agreed."), and drama words ("and
+   suddenly", "but then"): say the thing itself.
    **A full stop ends a thought.** The voice drops its pitch and pauses at every `.` `!` `?`, so never cut one
    phrase into pieces: "You think all wine gets better with time?" — not "You think all wine improves. With
    time." Fragments that hang off the sentence before ("With time." "Mere weeks after harvest." "On purpose.")

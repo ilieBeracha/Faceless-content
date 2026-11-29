@@ -214,8 +214,11 @@ describe("render-themed: painted stories", () => {
 
   it("with a world, every beat tells its words in shots, with no lettering, and every cut word is spoken in order", () => {
     const withWorld = parseTheme({ ...good(), world }, "t.json");
-    const ok = beat("a", "I went to the hospital, and inside was a goose.", shots({ show: "The host walks to the hospital" }, { at: "goose", show: "A goose at the front desk" }));
+    const ok = beat("a", "I went to the hospital, and a goose was sitting at the front desk.", shots({ show: "The host walks to the hospital" }, { at: "goose", show: "A goose at the front desk" }));
     assert.deepEqual(checkShots([ok], withWorld), []);
+    const flash = beat("a", "I went to the hospital, and inside was a goose.", shots({ show: "The host walks to the hospital" }, { at: "goose", show: "A goose at the front desk" }));
+    assert.match(checkShots([flash], withWorld)[0], /shot 2 is on screen for only 1 spoken word\(s\) \("goose\."\); give every shot of a beat at least 5 words/);
+    assert.deepEqual(checkShots([beat("a", "Hi there.", shots({ show: "The host waves" }))], withWorld), [], "a beat's only shot takes all its words, however few");
     assert.match(checkShots([beat("a", "Hi there.", undefined, heading)], withWorld).join("\n"), /needs `shots`[\s\S]*take out `elements`/);
     assert.match(checkShots([beat("a", "I went to the hospital.", shots({ show: "The host walks in" }, { at: "goose", show: "A goose" }))], withWorld)[0], /cuts in on "goose", which is not spoken/);
     assert.match(checkShots([beat("a", "I went to the hospital.", shots({ show: "The host walks in" }, { show: "A goose at the desk" }))], withWorld)[0], /shot 2 needs `at`/);

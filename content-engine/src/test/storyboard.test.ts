@@ -43,7 +43,7 @@ describe("render-themed: the host in painted shots", () => {
     const lead = look({ ...world, host_lead: true });
     assert.deepEqual(checkShots(story, lead).map((e) => e.replace(/:.*/, "")), ['beat "b"']);
     assert.match(checkShots(story, lead)[0], /main character, so at least one of the beat's shots shows the host/);
-    assert.deepEqual(checkShots([story[0], beat("b", "Geese are loud.", [{ show: "A goose honks at a desk" }, { at: "loud.", show: "A goose honks at a desk again", host: true }])], lead), []);
+    assert.deepEqual(checkShots([story[0], beat("b", "Geese are loud, and the host covers both ears against the honking.", [{ show: "A goose honks at a desk" }, { at: "host", show: "The host covers both ears beside a honking goose", host: true }])], lead), []);
     assert.throws(() => look({ ...world, host: false, host_lead: true }), /host_lead needs a host on screen/);
   });
 });

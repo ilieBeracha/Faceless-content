@@ -48,13 +48,14 @@ the web). Problems are printed; fix `script.json` and re-run. A revision asked f
 the person asked for.
 
 ## 2b. Script review
-A second reader judges the voiceover alone, before anyone checks facts or anything is voiced or paid for: does it
-argue a point through the person with something at stake, in the order it happened, with everything introduced
-before it is referred to, a "why" for every surprising act and conclusion, and an ending on what happened (no
-preaching, no pun), with nothing said twice? Only those seven fail a script. It writes `script-review.json` (`verdict`, `issues` with beat, problem,
+A second reader judges the voiceover and what each shot shows, before anyone checks facts or anything is voiced or
+paid for: does it argue a point through the person with something at stake, in the order it happened, with everything
+introduced before it is referred to, a "why" for every surprising act and conclusion, and a tight ending on what
+happened (the result last, no preaching, no pun), with nothing said twice and no padding, and do the shots show what
+their own words say (no stand-ins, no "same person" across shots)? Only those nine fail a script. It writes `script-review.json` (`verdict`, `issues` with beat, problem,
 fix), bound to the exact `script.json`. A fail stops the episode until the script is fixed; any change to the script is
 reviewed again. Each fail is kept in `script-review-history.json`, and the next reviewer reads them: it may not ask to
-undo a fix an earlier review asked for (unless that fix broke one of the seven rules). It also reads `research.json` (a
+undo a fix an earlier review asked for (unless that fix broke one of the nine rules). It also reads `research.json` (a
 fix only uses facts in it) and the series' word budget, which every fix must stay inside. With an API writer the
 script goes back to it with the review's findings and is reviewed again, up to 2 times, before a fail stops the
 episode; the agent fixes it by hand. On a customer's video (the storefront) what is still wrong after those rewrites
