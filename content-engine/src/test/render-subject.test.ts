@@ -108,11 +108,11 @@ describe("render-subject", () => {
   it("write three, pick one: a later draft is told the earlier hook and last line, and the judge must score every draft", () => {
     const script = { beats: [{ voiceover: "Wine students fell for one glass. It was 2001." }, { voiceover: "They wrote jam. The eyes saw red, so the nose smelled red." }] } as unknown as Parameters<typeof hookAndEnding>[0];
     assert.deepEqual(hookAndEnding(script), { hook: "Wine students fell for one glass.", ending: "The eyes saw red, so the nose smelled red." });
-    const scored = (drafts: number[], pick: number) => ({ schema: "script-pick/v1", scores: drafts.map((d) => ({ draft: d, hook: 3, story: 3, ending: 3, loop: 3, note: "ok" })), pick, why: "best ending" });
+    const scored = (drafts: number[], pick: number) => ({ schema: "script-pick/v1", scores: drafts.map((d) => ({ draft: d, clear: 3, hook: 3, punch: 3, explain: 3, note: "ok" })), pick, why: "clearest" });
     assert.deepEqual(pickErrors(scored([1, 2, 3], 2), 3), []);
     assert.match(pickErrors(scored([1, 2], 2), 3)[0], /each draft 1–3 exactly once/);
     assert.match(pickErrors(scored([1, 2, 3], 4), 3)[0], /one of the drafts/);
-    assert.ok(pickErrors({ ...scored([1, 2, 3], 1), scores: [{ draft: 1, hook: 9, story: 3, ending: 3, loop: 3, note: "x" }] }, 3).length > 0);
+    assert.ok(pickErrors({ ...scored([1, 2, 3], 1), scores: [{ draft: 1, clear: 9, hook: 3, punch: 3, explain: 3, note: "x" }] }, 3).length > 0);
   });
 
   it("the series' sign-off ends the last beat word for word, and the story's last line is the one before it", () => {

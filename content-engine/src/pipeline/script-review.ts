@@ -17,6 +17,8 @@ import { signOffOf, wordBudget, type SeriesData } from "./script-check.ts";
 
 export interface ScriptReview {
   script_hash: string;
+  /** The story as a stranger would retell it from the voiceover alone. */
+  retell?: { who: string; what_was_done: string; why: string; what_happened: string; what_it_means: string };
   verdict: "pass" | "fail";
   issues: { beat: string; problem: string; fix: string }[];
 }
@@ -65,6 +67,10 @@ function reviewErrors(value: unknown, hash: string): string[] {
   const errors: string[] = [];
   if (r.script_hash !== hash) errors.push(`"script_hash" must be "${hash}" (the script this review read)`);
   if (r.verdict !== "pass" && r.verdict !== "fail") errors.push('"verdict" must be "pass" or "fail"');
+  const retell = r.retell as Record<string, unknown> | undefined;
+  for (const k of ["who", "what_was_done", "why", "what_happened", "what_it_means"]) {
+    if (!retell || typeof retell[k] !== "string" || !(retell[k] as string).trim()) errors.push(`"retell.${k}" is required: retell the story from the voiceover first`);
+  }
   if (!Array.isArray(r.issues)) errors.push('"issues" must be a list');
   else {
     r.issues.forEach((i, k) => {
@@ -108,61 +114,37 @@ a reader who has never heard this story. Read the voiceover beat by beat, as a v
 beat's shots show (\`visual.shots[].show\`, where a beat has them), and judge it against the house rules (AGENTS.md §4), \`skills/${series.skills.script}/SKILL.md\` and this channel's Belief
 (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}).
 
-Fail the script for any of these, naming the beat:
-1. **No point.** It doesn't argue the point in its \`angle\` and the channel's Belief: a string of true facts with no turn.
-2. **The person is missing.** The one with something at stake isn't the one who acts at the turn, or is replaced by
-   "the team", "scientists" or a machine there.
-3. **Not in order.** The hook gives away the turn, or the story flashes back or uses clever dramatic lines in the middle
-   instead of the plain thing. (A hook that raises a question it doesn't answer yet, and a short, memorable last line,
-   are what the skill asks for: never a fail.)
-4. **Referred to before introduced.** A person, thing, place or term ("the first one", "they", "the sheet", "the same wine") the viewer
-   hasn't been told about yet.
-5. **A missing why.** Someone does something surprising and the voiceover doesn't say why, or the script states a
-   conclusion ("so they were real") without the reason a viewer needs to believe it.
-6. **The ending.** The last beat doesn't end on what happened: it preaches (advice, "next time…", "trust yourself", a
-   moral or pep talk to the viewer) or closes on a pun or wise-sounding line that replaces the result. (A short line that
-   says the result memorably and echoes the hook, "the eyes saw red, so the nose smelled red", is the ending the skill
-   asks for.) Or the last line is long or flat (more than about ten words, or the word that settles it isn't at the end). Or it isn't tight:
-   the result isn't the last sentence (a further fact or aftermath comes after it), or the last beat spends a setup
-   sentence the result could carry on its own ("they hid the prices. And suddenly, they preferred the cheapest" →
-   "without the prices, they picked the cheapest one"). Or it doesn't close what the hook opened: the last sentence
-   repeats a result an earlier beat already gave (in other words too), or brings a new fact that opens something else,
-   so the story trails off instead of ending.
+First retell it, from the voiceover alone, as a stranger who heard it once, in \`retell\`: who it is about; what was
+done (the test, the trick or the event); why it was done; what happened; and what it means. Answer only from what the
+voiceover says, never from the research or the \`angle\`.
 
-7. **Said twice.** A beat tells the viewer something an earlier beat already told them (the turn explained again in the
-   last beat, the same fact in other words), so the story stops moving. The last line may reuse the hook's word or image
-   to close the loop; nothing else after the turn repeats it.
-8. **Padding.** Words that only lead into the next thing ("he told them that…", "it turns out that…"), a reaction that
-   adds no fact ("and the scanner agreed."), or drama words ("and suddenly", "but then") instead of the thing itself.
-9. **The pictures don't show the words.** A shot's \`show\` isn't what its own words say (the people, things and place
-   they name, doing what the words say): a symbol, a metaphor or a stand-in instead, or a first shot that doesn't show
-   what the hook says. Or a shot asks for "the same" person or thing as another shot: each shot is painted on its own,
-   so it comes out as a different one; the fix keeps it in one shot.
+Then fail the script, naming the beat, when:
+1. **A stranger can't follow it.** One of the five can only be answered by guessing, or not at all, or your answer is
+   wrong; or a person, thing or term comes up before the viewer is told what it is.
+2. **It isn't the shape.** Hook → story → what was done and why → punch → explain (\`skills/${series.skills.script}/SKILL.md\`), in
+   that order; or the explain line gives advice or tells the viewer what to do or feel.
+3. **It says a thing twice.** A line repeats what an earlier one said.
+4. **The pictures don't show the words.** A shot's \`show\` isn't what its own words say (the people, things and place
+   they name, doing what the words say): a symbol, a metaphor or a stand-in instead. Or a shot asks for "the same"
+   person or thing as another shot: each shot is painted on its own, so it comes out as a different one.
 
-${signOffOf(series) ? `The last beat ends with the series' fixed closing line, "${signOffOf(series)}": it is the channel's sign-off. Never fail it or ask to change it; judge the ending (rule 6) by the story's last line, the one just before it.\n\n` : ""}The story's last line was chosen out of several drafts for how it lands. A fix to it keeps it short, two-part and echoing
-the hook; never trade it for a flat statement of the fact.
+${signOffOf(series) ? `The last beat ends with the series' fixed closing line, "${signOffOf(series)}": the channel's sign-off. Never fail it or ask to change it.\n\n` : ""}Only these four fail a script. Wording you would merely prefer is not a fail. Don't judge facts, sources, how a
+picture looks, or anything the engine checks; a person approves the facts next.
 
-Only these nine fail a script. Wording you would merely prefer, a line a series beat suggests, a catchphrase, or anything
-else outside them is not a fail.
+Each issue says what a stranger would miss or misread, and how to make it plain. The writer rewrites the whole script
+from your issues, so say what must become clear, not which words to swap.${dossier ? ` Only facts in \`${ws.rel(researchPath(ep.dir))}\` may be used; if the one a fix needs isn't there, say how to say less instead.` : ""}
 
-Don't judge facts, sources, how a picture looks, or anything the engine checks; a person approves the facts next. Each fix
-says exactly what to change in the voiceover or a shot's \`show\`, in plain words.${dossier ? ` A fix may only use facts in \`${ws.rel(researchPath(ep.dir))}\`; if the one it needs isn't there, the fix says how to say less instead.` : ""}
-
-**Length.** The script must stay within **${lo}–${hi} spoken words**; it has ${words} now. Every fix must keep it inside:
-when a fix adds words, it says which words to cut to make room. Never ask for something that can't fit.
+**Length.** The script must stay within **${lo}–${hi} spoken words**; it has ${words} now. Never ask for something that can't fit.
 ${history.length ? `
-**Earlier reviews.** ${history.length} earlier review(s) of this episode are in the context. Don't ask to undo a fix one of them
-asked for (put back what it cut, cut what it asked to add, move back what it moved). The one exception is a fix that broke
-one of the nine rules itself: then name the review and the rule. A problem an earlier review already raised and the script
-now fixes is passed.
+**Earlier reviews.** ${history.length} earlier review(s) of this episode are in the context. Don't ask to undo what one of them
+asked for. A problem an earlier review raised that the script now fixes is passed.
 ` : ""}
-Be strict about the nine: a fail costs a text edit now, a pass that should have failed costs a render.
-
 Write \`${ws.rel(reviewPath)}\` as JSON:
 
 \`\`\`json
 {
   "script_hash": "${hash}",
+  "retell": { "who": "…", "what_was_done": "…", "why": "…", "what_happened": "…", "what_it_means": "…" },
   "verdict": "pass",
   "issues": [{ "beat": "<beat id>", "problem": "…", "fix": "…" }]
 }

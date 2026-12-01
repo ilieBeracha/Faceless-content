@@ -77,7 +77,8 @@ describe("an API writer fixes what the script review finds", () => {
     return dir;
   }
   const draft = (n: number) => ({ ...sampleScript("alpha"), title: `Inside a pen, draft ${n}` });
-  const review = (script: object, verdict: "pass" | "fail") => () => answer({ script_hash: scriptReviewHash(script), verdict, issues: verdict === "fail" ? [{ beat: "kicker", problem: "ends on a moral", fix: "end on what happened" }] : [] });
+  const retell = { who: "a pen", what_was_done: "it was opened", why: "to see inside", what_happened: "a spring", what_it_means: "pens are simple" };
+  const review = (script: object, verdict: "pass" | "fail") => () => answer({ script_hash: scriptReviewHash(script), retell, verdict, issues: verdict === "fail" ? [{ beat: "kicker", problem: "ends on a moral", fix: "end on what happened" }] : [] });
   /** A new script from an API writer: three drafts, then the judge, who picks the third (`script`). */
   const drafted = (script: object) => [
     () => answer({ ...sampleScript("alpha"), title: "Another pen, A" }),
@@ -86,7 +87,7 @@ describe("an API writer fixes what the script review finds", () => {
     () =>
       answer({
         schema: "script-pick/v1",
-        scores: [1, 2, 3].map((d) => ({ draft: d, hook: 3, story: 4, ending: d === 3 ? 5 : 2, loop: d === 3 ? 5 : 2, note: `draft ${d}` })),
+        scores: [1, 2, 3].map((d) => ({ draft: d, clear: d === 3 ? 5 : 3, hook: 3, punch: 4, explain: 4, note: `draft ${d}` })),
         pick: 3,
         why: "its last line lands and echoes the hook",
       }),
@@ -106,7 +107,7 @@ describe("an API writer fixes what the script review finds", () => {
     assert.equal(JSON.parse(readFileSync(join(dir, "script-drafts", "pick.json"), "utf8")).pick, 3);
     assert.equal(JSON.parse(readFileSync(join(dir, "script-drafts", "script-1.json"), "utf8")).title, "Another pen, A");
     // The pick is reviewed; the fix is one rewrite of it, not three new drafts.
-    assert.match(prompts[5], /This fixes a failed review/);
+    assert.match(prompts[5], /A stranger couldn't follow it/);
     assert.match(prompts[5], /kicker: ends on a moral → end on what happened/);
     assert.doesNotMatch(prompts[5], /Draft \d of 3/);
     assert.equal(JSON.parse(readFileSync(join(dir, "script.json"), "utf8")).title, "Inside a pen, draft 2");

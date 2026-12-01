@@ -148,7 +148,7 @@ describe("script review", () => {
     await assert.rejects(makeEpisode(ws, { channel: "alpha", series: "inside", llm: "agent" }), (e: unknown) => e instanceof PipelinePause && e.kind === "waiting-for-agent");
     const second = readFileSync(join(epDir, "tasks", "script-review.md"), "utf8");
     assert.match(second, /Review 1:\n- kicker: ends on a pun → end on what happened/);
-    assert.match(second, /Don't ask to undo a fix one of them\s+asked for/);
+    assert.match(second, /Don't ask to undo what one of them\s+asked for/);
     const history = JSON.parse(readFileSync(join(epDir, "script-review-history.json"), "utf8")) as { script_hash: string }[];
     assert.deepEqual(history.map((r) => r.script_hash), [hash]);
   });

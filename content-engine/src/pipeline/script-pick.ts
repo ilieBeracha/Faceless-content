@@ -1,8 +1,7 @@
 /**
- * Write three, pick one. A single draft tends to have a flat hook and a flat ending, so an API writer drafts the
- * script three times, each with a different hook and ending, and a judge scores the three against one rubric (does
- * the hook raise a question, is the story clear, does the last line land, does it close the loop back to the hook)
- * and picks one. The pick becomes script.json and goes through the script review and the fact-check as before.
+ * Write three, pick one. An API writer drafts the script three times, each with a different hook and ending, and a
+ * judge scores the three (could a stranger retell it, does the hook make you want the rest, does the punch land, does
+ * the explain line say what it means) and picks the clearest. The pick becomes script.json and goes through the script review and the fact-check as before.
  * The drafts and the judge's scores stay in the episode's script-drafts/ folder.
  */
 import { copyFileSync, existsSync } from "node:fs";
@@ -36,10 +35,10 @@ export const pickSchema = z
         z
           .object({
             draft: z.number().int().min(1),
-            hook: score.describe("the first sentence makes a stranger ask how or why, without giving the turn away"),
-            story: score.describe("clear, in order, every person and thing introduced, nothing said twice"),
-            ending: score.describe("the last line is short, says the result and lands: you could quote it"),
-            loop: score.describe("the last line closes what the hook opened, reusing its word or image"),
+            clear: score.describe("a stranger could retell who, what was done, why, what happened and what it means"),
+            hook: score.describe("the first sentence is a surprising fact that makes you want the rest"),
+            punch: score.describe("what happened lands in a short line"),
+            explain: score.describe("one plain sentence says what it means, without advice"),
             note: z.string().min(1).max(400),
           })
           .strict(),
@@ -87,26 +86,23 @@ ${n} drafts of the same episode's script are in the context (\`${ws.rel(paths.dr
 story from the same facts with different hooks and endings. Read each one's voiceover beat by beat, as a viewer who has
 never heard the story would hear it, and score it 1–5 on each of these:
 
-- **hook**: the first sentence makes a stranger ask how or why, at once, without giving away the turn.
-- **story**: plain and clear, in the order it happened; every person and thing introduced before it is referred to;
-  nothing said twice; no padding.
-- **ending**: the last line is short (about ten words or fewer), says the result, and lands: rhythmic, the word that
-  settles it at the end, a line someone could quote. Advice, a moral or a pep talk scores 1.
-- **loop**: the last line closes what the hook opened, ideally reusing its word or image, so the video feels finished
-  and makes you want to hear the start again.
+- **clear**: after one listen, a stranger could retell who it is about, what was done, why, what happened and what it
+  means, without guessing. This matters most.
+- **hook**: the first sentence is the most surprising true fact, and makes you want the rest.
+- **punch**: what happened lands in a short line.
+- **explain**: one plain sentence says what it means. Advice, a moral or a pep talk scores 1.
 
-${signOffOf(series) ? `Every draft ends with the series' fixed closing line, "${signOffOf(series)}": score the story's last line, the one just before it.\n` : ""}Judge against the channel's Belief (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}) and \`skills/${series.skills.script}/SKILL.md\`.
+${signOffOf(series) ? `Every draft ends with the series' fixed closing line, "${signOffOf(series)}": it is the same in all of them; don't score it.\n` : ""}Judge against the channel's Belief (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}) and \`skills/${series.skills.script}/SKILL.md\`.
 Don't judge facts or sources: a person checks them next, and every draft uses the same research.
 
-Pick the one a viewer would most likely watch to the end and want to watch again: the best hook and ending without a
-weaker story. Say in one note per draft what is strongest and weakest, quoting its lines.
+Pick the clearest one; between equally clear drafts, the one with the better hook and punch. Say in one note per draft what is strongest and weakest, quoting its lines.
 
 Write \`${ws.rel(paths.pick)}\` as JSON:
 
 \`\`\`json
 {
   "schema": "script-pick/v1",
-  "scores": [{ "draft": 1, "hook": 4, "story": 5, "ending": 3, "loop": 2, "note": "…" }],
+  "scores": [{ "draft": 1, "clear": 5, "hook": 4, "punch": 3, "explain": 4, "note": "…" }],
   "pick": 1,
   "why": "…"
 }
@@ -144,7 +140,7 @@ export async function writeAndPick(ws: Workspace, ep: EpisodeRef, series: Series
   const errors = pickErrors(raw, DRAFTS);
   if (errors.length) throw new EngineError(`The judge's pick is not usable: ${errors.join("; ")}`);
   const pick = pickSchema.parse(raw);
-  for (const s of [...pick.scores].sort((a, b) => a.draft - b.draft)) log(`  ↳ draft ${s.draft}: hook ${s.hook}, story ${s.story}, ending ${s.ending}, loop ${s.loop}: "${earlier[s.draft - 1].hook}" … "${earlier[s.draft - 1].ending}"`);
+  for (const s of [...pick.scores].sort((a, b) => a.draft - b.draft)) log(`  ↳ draft ${s.draft}: clear ${s.clear}, hook ${s.hook}, punch ${s.punch}, explain ${s.explain}: "${earlier[s.draft - 1].hook}" … "${earlier[s.draft - 1].ending}"`);
   log(`• script: picked draft ${pick.pick}: ${pick.why}`);
   copyFileSync(paths.draft(pick.pick), join(ep.dir, "script.json"));
   return pick;
