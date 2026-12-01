@@ -13,7 +13,7 @@ import type { Workspace } from "../core/workspace.ts";
 import { voiceTokens, type Script } from "../skills/write-script/schema.ts";
 import type { EpisodeRef } from "./episode.ts";
 import { researchPath } from "./research.ts";
-import { wordBudget, type SeriesData } from "./script-check.ts";
+import { signOffOf, wordBudget, type SeriesData } from "./script-check.ts";
 
 export interface ScriptReview {
   script_hash: string;
@@ -138,6 +138,9 @@ Fail the script for any of these, naming the beat:
    they name, doing what the words say): a symbol, a metaphor or a stand-in instead, or a first shot that doesn't show
    what the hook says. Or a shot asks for "the same" person or thing as another shot: each shot is painted on its own,
    so it comes out as a different one; the fix keeps it in one shot.
+
+${signOffOf(series) ? `The last beat ends with the series' fixed closing line, "${signOffOf(series)}": it is the channel's sign-off. Never fail it or ask to change it; judge the ending (rule 6) by the story's last line, the one just before it.\n\n` : ""}The story's last line was chosen out of several drafts for how it lands. A fix to it keeps it short, two-part and echoing
+the hook; never trade it for a flat statement of the fact.
 
 Only these nine fail a script. Wording you would merely prefer, a line a series beat suggests, a catchphrase, or anything
 else outside them is not a fail.

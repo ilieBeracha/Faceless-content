@@ -18,6 +18,8 @@ export interface SeriesData {
   beats: { id: string; seconds: number; purpose: string }[];
   skills: { script: string; render: string[]; captions: string };
   hook_pattern?: string;
+  /** The channel's sign-off: said after the story's last line and shown on a closing card. */
+  cta?: string;
 }
 
 export interface CharacterVoice {
@@ -197,6 +199,21 @@ export function budgetWordsPerSecond(ws: Workspace, characterData: Record<string
   return 1 / (1 / speechRate(ws, characterData) + pausePerWord);
 }
 
+/** The series' fixed closing line, or null when it has none. */
+export function signOffOf(series: { cta?: unknown }): string | null {
+  const cta = typeof series.cta === "string" ? series.cta.trim() : "";
+  return cta || null;
+}
+
+const keyOf = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+/** Whether a voiceover ends with the closing line (word for word; punctuation and case aside). */
+export function endsWithSignOff(voiceover: string, cta: string): boolean {
+  const said = voiceTokens(voiceover).map(keyOf).filter(Boolean);
+  const want = voiceTokens(cta).map(keyOf).filter(Boolean);
+  return want.length > 0 && said.length > want.length && said.slice(-want.length).join(" ") === want.join(" ");
+}
+
 export function checkScript(ws: Workspace, raw: unknown, ctx: { channel: Channel; series: string; idea: string }): ScriptCheck {
   const parsed = scriptSchema.safeParse(raw);
   if (!parsed.success) {
@@ -283,6 +300,12 @@ export function checkScript(ws: Workspace, raw: unknown, ctx: { channel: Channel
     }
   }
   for (const key of Object.keys(script.visuals)) if (!renderSkills.includes(key)) warnings.push(`visuals["${key}"] is ignored — not a render skill of this series`);
+
+  // The series' fixed closing line ends the last beat, exactly as written.
+  const cta = signOffOf(series);
+  if (cta && script.beats.length && !endsWithSignOff(script.beats[script.beats.length - 1].voiceover, cta)) {
+    errors.push(`the last beat must end with the series' closing line, exactly: "${cta}" (after the story's last line)`);
+  }
 
   const beatIds = new Set(got);
   const claimIds = new Set<string>();

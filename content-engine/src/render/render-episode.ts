@@ -3,6 +3,8 @@
  * The render package (props + mix.wav: the voice with music and effects under it) is staged in .cache/ so only
  * this episode's files are served.
  */
+import { endsWithSignOff, signOffOf } from "../pipeline/script-check.ts";
+import { voiceTokens } from "../skills/write-script/schema.ts";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { canonicalJson, nowIso, readJson, sha256, writeJson } from "../core/util.ts";
@@ -92,6 +94,16 @@ function captionStyleOf(style: unknown): EpisodeProps["captionStyle"] {
   throw new EngineError(`Unknown caption_style "${String(style)}".`, 'Use "pages", "single-word" or "chunks".');
 }
 
+/** Where the narrator starts saying the series' closing line: the start of its first word at the end of the last beat. */
+function signOffProps(cta: string | null, words: { beat: string; text: string; start: number }[], lastBeat: string, channel: string): EpisodeProps["signoff"] {
+  if (!cta) return undefined;
+  const own = words.filter((w) => w.beat === lastBeat);
+  const n = voiceTokens(cta).length;
+  // Scripts written before sign-offs don't say it; their videos end on the story, as they always did.
+  if (own.length <= n || !endsWithSignOff(own.map((w) => w.text).join(" "), cta)) return undefined;
+  return { text: cta, start: own[own.length - n].start, channel };
+}
+
 export function buildProps(ws: Workspace, ep: EpisodeRef, script: Script): EpisodeProps {
   const series = ep.channel.series.get(ep.series)!.data as unknown as SeriesData;
   const paths = voicePaths(ep.dir);
@@ -127,6 +139,10 @@ export function buildProps(ws: Workspace, ep: EpisodeRef, script: Script): Episo
     ...(series.skills.render.includes("render-themed") ? themedProps(ws, ep, script) : {}),
     ...(series.skills.render.includes("render-subject") ? { subjectPictures: subjectPictureFiles(ep.dir, script) } : {}),
     ...(timings.clips ? { clips: timings.clips.map(({ id, beat, file, start, duration, trim }) => ({ id, beat, file, start, duration, trim })) } : {}),
+    ...(() => {
+      const s = signOffProps(signOffOf(series as unknown as { cta?: unknown }), timings.words, script.beats[script.beats.length - 1].id, String(ep.channel.doc.data.name ?? ep.channel.slug));
+      return s ? { signoff: s } : {};
+    })(),
     showSafeAreas: false,
     qaProbe: true,
   };

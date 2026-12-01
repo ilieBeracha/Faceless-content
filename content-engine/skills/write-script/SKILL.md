@@ -78,7 +78,9 @@ series uses. You write **one file: `script.json`**. Nothing else.
    dossier: a real source you have checked. Unverifiable → cut it. Confidence `low` → find a better source.)
 7. **Pronunciations.** If the voice may stumble (years, acronyms, names, symbols), add
    `"pronunciations": {"1938": "nineteen thirty-eight", "LED": "L E D"}`. Captions still show the original word.
-8. **No AI-label text, no links, no "subscribe", no call to action.** A series' `cta` is a fixed closing line, never advice.
+8. **No AI-label text, no links, no "subscribe", no call to action.** A series' `cta` is the channel's fixed sign-off:
+   when the series has one, the last beat ends with it word for word, right after the story's last line (the engine
+   shows it on a closing card). Your last line comes before it and still has to land on its own.
 
 ## script.json (schema `script/v1`)
 

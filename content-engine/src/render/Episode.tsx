@@ -11,6 +11,8 @@ import { Subject } from "../skills/render-subject/Subject.tsx";
 import { Themed } from "../skills/render-themed/Themed.tsx";
 import { fontFor, loadEngineFonts } from "./fonts.ts";
 import { useQaProbe } from "./qa-probe.ts";
+import { SignOff } from "./SignOff.tsx";
+import { CaptionsUntilSignOff } from "./CaptionLayer.tsx";
 import { beatSpans, clamp, easeOut, regions, safeRect } from "./timeline.ts";
 import type { BeatSpan, EpisodeProps } from "./types.ts";
 
@@ -80,7 +82,8 @@ export const Episode: React.FC<EpisodeProps> = (props) => {
         );
       })}
       {props.renderSkills.includes("render-talking-character") && <CharacterLayer props={props} spans={spans} />}
-      {props.captionsSkill && <Captions props={props} />}
+      {props.captionsSkill && <CaptionsUntilSignOff props={props} />}
+      {props.signoff && <SignOff props={props} />}
       <EndFade props={props} />
       {props.audioFile && <Html5Audio src={staticFile(props.audioFile)} />}
       {props.showSafeAreas && <SafeAreaOverlay props={props} />}

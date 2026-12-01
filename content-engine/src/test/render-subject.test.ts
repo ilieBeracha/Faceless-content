@@ -5,6 +5,7 @@ import { beatVisualSchema, checkBeat, countingValue, picturesUsed, sceneSchema, 
 import { boxOf, subjectPrompt } from "../skills/render-subject/paint.ts";
 import type { TimedWord } from "../render/types.ts";
 import { hookAndEnding, pickErrors } from "../pipeline/script-pick.ts";
+import { endsWithSignOff, signOffOf } from "../pipeline/script-check.ts";
 import { beatVisualSchema as beatVisualSchemaThemed, checkShots, shotTargets, shotText, type Theme } from "../skills/render-themed/schema.ts";
 import { focusCamera, shotAnim } from "../skills/render-themed/shots.ts";
 
@@ -112,6 +113,16 @@ describe("render-subject", () => {
     assert.match(pickErrors(scored([1, 2], 2), 3)[0], /each draft 1–3 exactly once/);
     assert.match(pickErrors(scored([1, 2, 3], 4), 3)[0], /one of the drafts/);
     assert.ok(pickErrors({ ...scored([1, 2, 3], 1), scores: [{ draft: 1, hook: 9, story: 3, ending: 3, loop: 3, note: "x" }] }, 3).length > 0);
+  });
+
+  it("the series' sign-off ends the last beat word for word, and the story's last line is the one before it", () => {
+    assert.equal(endsWithSignOff("They gave it double gold. Your taste is enough.", "Your taste is enough."), true);
+    assert.equal(endsWithSignOff("They gave it double gold. Your taste is enough", "your taste, is enough."), true);
+    assert.equal(endsWithSignOff("Your taste is enough.", "Your taste is enough."), false, "the sign-off alone is not a last beat");
+    assert.equal(endsWithSignOff("They gave it double gold.", "Your taste is enough."), false);
+    assert.equal(signOffOf({ cta: "  " }), null);
+    const script = { beats: [{ voiceover: "Same wine, three times." }, { voiceover: "They gave it double gold. Your taste is enough." }] } as unknown as Parameters<typeof hookAndEnding>[0];
+    assert.deepEqual(hookAndEnding(script, "Your taste is enough."), { hook: "Same wine, three times.", ending: "They gave it double gold." });
   });
 
   it("counts a number up to its value and leaves other values alone", () => {

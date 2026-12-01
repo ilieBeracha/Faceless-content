@@ -17,7 +17,7 @@ import type { Workspace } from "../core/workspace.ts";
 import type { Script } from "../skills/write-script/schema.ts";
 import type { EpisodeRef } from "./episode.ts";
 import { researchPath } from "./research.ts";
-import type { SeriesData } from "./script-check.ts";
+import { endsWithSignOff, signOffOf, type SeriesData } from "./script-check.ts";
 
 /** How many drafts an API writer writes before the judge picks one. */
 export const DRAFTS = 3;
@@ -63,10 +63,12 @@ export function pickErrors(value: unknown, n: number): string[] {
 }
 
 /** The first and the last sentence of a script: what a later draft must do differently. */
-export function hookAndEnding(script: Script): { hook: string; ending: string } {
+export function hookAndEnding(script: Script, signOff: string | null = null): { hook: string; ending: string } {
   const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
   const first = sentences(script.beats[0]?.voiceover ?? "");
   const last = sentences(script.beats[script.beats.length - 1]?.voiceover ?? "");
+  // The series' fixed sign-off is not the ending: the story's last line is the one before it.
+  if (signOff && last.length > 1 && endsWithSignOff(`x ${last[last.length - 1]}`, signOff)) last.pop();
   return { hook: first[0] ?? "", ending: last[last.length - 1] ?? "" };
 }
 
@@ -93,7 +95,7 @@ never heard the story would hear it, and score it 1–5 on each of these:
 - **loop**: the last line closes what the hook opened, ideally reusing its word or image, so the video feels finished
   and makes you want to hear the start again.
 
-Judge against the channel's Belief (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}) and \`skills/${series.skills.script}/SKILL.md\`.
+${signOffOf(series) ? `Every draft ends with the series' fixed closing line, "${signOffOf(series)}": score the story's last line, the one just before it.\n` : ""}Judge against the channel's Belief (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}) and \`skills/${series.skills.script}/SKILL.md\`.
 Don't judge facts or sources: a person checks them next, and every draft uses the same research.
 
 Pick the one a viewer would most likely watch to the end and want to watch again: the best hook and ending without a
@@ -134,7 +136,7 @@ export async function writeAndPick(ws: Workspace, ep: EpisodeRef, series: Series
   for (let n = 1; n <= DRAFTS; n++) {
     log(`• script: writing draft ${n} of ${DRAFTS} (${llm})`);
     await runTask(ws, draftTask(paths.draft(n), { n, of: DRAFTS, earlier: [...earlier] }), llm);
-    earlier.push(hookAndEnding(readJson<Script>(paths.draft(n))));
+    earlier.push(hookAndEnding(readJson<Script>(paths.draft(n)), signOffOf(series)));
   }
   log(`• script: judging the ${DRAFTS} drafts (${llm})`);
   await runTask(ws, pickTask(ws, ep, series, DRAFTS), llm);
