@@ -78,15 +78,37 @@ describe("an API writer fixes what the script review finds", () => {
   }
   const draft = (n: number) => ({ ...sampleScript("alpha"), title: `Inside a pen, draft ${n}` });
   const review = (script: object, verdict: "pass" | "fail") => () => answer({ script_hash: scriptReviewHash(script), verdict, issues: verdict === "fail" ? [{ beat: "kicker", problem: "ends on a moral", fix: "end on what happened" }] : [] });
+  /** A new script from an API writer: three drafts, then the judge, who picks the third (`script`). */
+  const drafted = (script: object) => [
+    () => answer({ ...sampleScript("alpha"), title: "Another pen, A" }),
+    () => answer({ ...sampleScript("alpha"), title: "Another pen, B" }),
+    () => answer(script),
+    () =>
+      answer({
+        schema: "script-pick/v1",
+        scores: [1, 2, 3].map((d) => ({ draft: d, hook: 3, story: 4, ending: d === 3 ? 5 : 2, loop: d === 3 ? 5 : 2, note: `draft ${d}` })),
+        pick: 3,
+        why: "its last line lands and echoes the hook",
+      }),
+  ];
 
   it("a failed review sends the script back to the writer with what it found, and the fixed script goes on to the fact-check", async () => {
     const ws = tempWorkspace();
     const dir = await episodeWaitingForScript(ws);
-    replies.push(() => answer(draft(1)), review(draft(1), "fail"), () => answer(draft(2)), review(draft(2), "pass"));
+    replies.push(...drafted(draft(1)), review(draft(1), "fail"), () => answer(draft(2)), review(draft(2), "pass"));
     await assert.rejects(makeEpisode(ws, { channel: "alpha", series: "inside", llm: "gemini" }), (e: unknown) => e instanceof PipelinePause && e.kind === "awaiting-approval");
     assert.equal(replies.length, 0);
-    assert.match(prompts[2], /This fixes a failed review/);
-    assert.match(prompts[2], /kicker: ends on a moral → end on what happened/);
+    // Three drafts, each told the hooks and last lines the earlier ones used, then the judge, who keeps the third.
+    assert.match(prompts[0], /Draft 1 of 3/);
+    assert.match(prompts[1], /Draft 2 of 3/);
+    assert.match(prompts[2], /- draft 2: hook "/);
+    assert.match(prompts[3], /score it 1–5/);
+    assert.equal(JSON.parse(readFileSync(join(dir, "script-drafts", "pick.json"), "utf8")).pick, 3);
+    assert.equal(JSON.parse(readFileSync(join(dir, "script-drafts", "script-1.json"), "utf8")).title, "Another pen, A");
+    // The pick is reviewed; the fix is one rewrite of it, not three new drafts.
+    assert.match(prompts[5], /This fixes a failed review/);
+    assert.match(prompts[5], /kicker: ends on a moral → end on what happened/);
+    assert.doesNotMatch(prompts[5], /Draft \d of 3/);
     assert.equal(JSON.parse(readFileSync(join(dir, "script.json"), "utf8")).title, "Inside a pen, draft 2");
   });
 
@@ -99,7 +121,11 @@ describe("an API writer fixes what the script review finds", () => {
       const script = draft(++n);
       return [() => answer(script), review(script, "fail")];
     };
-    replies.push(...failing(), ...Array.from({ length: MAX_REVIEW_FIXES }, failing).flat());
+    const firstFailing = () => {
+      const script = draft(++n);
+      return [...drafted(script), review(script, "fail")];
+    };
+    replies.push(...firstFailing(), ...Array.from({ length: MAX_REVIEW_FIXES }, failing).flat());
     await assert.rejects(makeEpisode(ws, { channel: "alpha", series: "inside", llm: "gemini" }), (e: unknown) => e instanceof PipelinePause && e.kind === "needs-fix" && /The script review failed/.test(e.lines.join(" ")));
     assert.equal(replies.length, 0);
 

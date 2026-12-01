@@ -26,32 +26,36 @@ series uses. You write **one file: `script.json`**. Nothing else.
      result or the one fact that settles it ("they all described the white wine as red"), in plain words. Never
      tell the viewer what to do, feel or believe: no advice, no "next time…", no "trust yourself", no "your taste
      is enough", no moral or summary of what it all means.
-     **End tight.** The last beat is short: the result in as few words as it takes, and its last sentence is the
-     result itself, the line that lands hardest. Nothing comes after it, and no setup sentence comes before it
-     that the result could carry on its own: not "In the next tasting they hid the prices. And suddenly, they
-     preferred the cheapest wine." but "Without the prices, they picked the cheapest one."
-     **The ending closes what the hook opened.** The hook raised a surprise; the last sentence settles it, so the
-     viewer hears that the story is over. It is news at that point: never a result an earlier beat already gave in
-     other words (if the turn already showed it, end on what came of it), and never a new fact that opens something
-     else. Short, with the word that settles it at the end of the sentence.
+     **End on a line people remember.** The last sentence is the one line of the video worth quoting: short (about
+     ten words or fewer), rhythmic, with the word that settles it at the very end. It says what happened, in a
+     way that makes it stick: "The eyes saw red, so the nose smelled red." / "They didn't taste the wine. They
+     tasted the colour." A two-part line (two short halves that mirror each other) usually lands best. Nothing
+     comes after it, and no setup sentence comes before it that it could carry on its own.
+     **The ending closes what the hook opened.** Reuse a word or image from the hook in the last line, so the end
+     answers the question the start raised and loops back to it: viewers feel the story click shut and want to
+     hear the start again. It says the result in a new way, never the turn again in other words, and never a new
+     fact that opens something else. It is the result said memorably, never a moral, advice or a pep talk.
    Every beat serves the point: a fact that doesn't move the story toward the turn or the takeaway is cut, however
    true. The angle is opinion and framing; anything factual inside it is a claim like any other.
 
-   **Tell it plainly, in the order it happened.** You are explaining something simply to a friend, not
+   **Tell the middle plainly, in the order it happened.** You are explaining something simply to a friend, not
    performing. Say what was going on, what everyone expected, what happened, and what came of it, in that order.
-   Don't open on the ending, tease, flash back, or add dramatic lines ("so here's the thing", "and then?",
-   questions to the viewer mid-story). If a line sounds clever, say the plain thing instead. Every person, thing
+   Don't flash back or add dramatic lines mid-story ("so here's the thing", "and then?", questions to the viewer).
+   The hook and the last line are the two crafted lines; between them, if a line sounds clever, say the plain
+   thing instead. Every person, thing
    and place is introduced before it is referred to, and when someone does something surprising, say why in
    plain words ("she asked for her sheet back, so no one would see she'd picked California"). Say each thing once:
-   the hook may state the result and the turn shows how it happened, but no beat repeats what an earlier one told.
+   the hook raises the question, the turn answers it once, and the last line may echo the hook's word; no beat
+   repeats what an earlier one told.
 1. **Follow the series.** Use its beats, in order, with the same ids. Each beat's `purpose` says what it must do;
    `seconds` is a target — the voice decides the real timing.
 2. **Hook first.** The first sentence of the first beat is ~5 words and lands within 2 seconds. The captions put it
    on screen from the first frame; there is no headline, so don't write `on_screen_text`. Surprising claims work;
    greetings don't.
-   The hook is a plain true statement of what happened that is surprising on its own ("France lost at wine."),
-   complete for a stranger: no "the sheet" or "he" for something not yet introduced. It is not a tease; the rest
-   of the video tells how it happened, in order.
+   The hook is a true, specific statement that makes a stranger ask how or why at once ("Wine students fell for
+   one glass." / "France lost at wine."), complete for a stranger: no "the sheet" or "he" for something not yet
+   introduced. It opens the question; it doesn't give away the turn (not "It was the same wine, dyed red."). The
+   rest of the video answers it, in order, and the last line closes it.
 3. **Write for the ear.** Short sentences. Contractions. One idea per sentence. Numbers the way people say them.
    Read it out loud in your head at the character's speed. Total words are given in the task — stay inside them.
    **No padding.** Every sentence brings something new. Cut words that only lead into the next thing ("he told them

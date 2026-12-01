@@ -112,13 +112,17 @@ Fail the script for any of these, naming the beat:
 1. **No point.** It doesn't argue the point in its \`angle\` and the channel's Belief: a string of true facts with no turn.
 2. **The person is missing.** The one with something at stake isn't the one who acts at the turn, or is replaced by
    "the team", "scientists" or a machine there.
-3. **Not in order.** It opens on the ending, teases, flashes back, or uses clever dramatic lines instead of the plain thing.
+3. **Not in order.** The hook gives away the turn, or the story flashes back or uses clever dramatic lines in the middle
+   instead of the plain thing. (A hook that raises a question it doesn't answer yet, and a short, memorable last line,
+   are what the skill asks for: never a fail.)
 4. **Referred to before introduced.** A person, thing, place or term ("the first one", "they", "the sheet", "the same wine") the viewer
    hasn't been told about yet.
 5. **A missing why.** Someone does something surprising and the voiceover doesn't say why, or the script states a
    conclusion ("so they were real") without the reason a viewer needs to believe it.
 6. **The ending.** The last beat doesn't end on what happened: it preaches (advice, "next time…", "trust yourself", a
-   moral or pep talk to the viewer) or closes on a pun or wise-sounding line instead of the result. Or it isn't tight:
+   moral or pep talk to the viewer) or closes on a pun or wise-sounding line that replaces the result. (A short line that
+   says the result memorably and echoes the hook, "the eyes saw red, so the nose smelled red", is the ending the skill
+   asks for.) Or the last line is long or flat (more than about ten words, or the word that settles it isn't at the end). Or it isn't tight:
    the result isn't the last sentence (a further fact or aftermath comes after it), or the last beat spends a setup
    sentence the result could carry on its own ("they hid the prices. And suddenly, they preferred the cheapest" →
    "without the prices, they picked the cheapest one"). Or it doesn't close what the hook opened: the last sentence
@@ -126,8 +130,8 @@ Fail the script for any of these, naming the beat:
    so the story trails off instead of ending.
 
 7. **Said twice.** A beat tells the viewer something an earlier beat already told them (the turn explained again in the
-   last beat, the same fact in other words), so the story stops moving. The hook may state the result the turn then shows;
-   nothing after the turn repeats it.
+   last beat, the same fact in other words), so the story stops moving. The last line may reuse the hook's word or image
+   to close the loop; nothing else after the turn repeats it.
 8. **Padding.** Words that only lead into the next thing ("he told them that…", "it turns out that…"), a reaction that
    adds no fact ("and the scanner agreed."), or drama words ("and suddenly", "but then") instead of the thing itself.
 9. **The pictures don't show the words.** A shot's \`show\` isn't what its own words say (the people, things and place

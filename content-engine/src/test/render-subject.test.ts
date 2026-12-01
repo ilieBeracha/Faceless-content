@@ -4,6 +4,7 @@ import { buildPages, estimateWidth } from "../skills/captions/pages.ts";
 import { beatVisualSchema, checkBeat, countingValue, picturesUsed, sceneSchema, sceneText, viewText } from "../skills/render-subject/schema.ts";
 import { boxOf, subjectPrompt } from "../skills/render-subject/paint.ts";
 import type { TimedWord } from "../render/types.ts";
+import { hookAndEnding, pickErrors } from "../pipeline/script-pick.ts";
 import { beatVisualSchema as beatVisualSchemaThemed, checkShots, shotTargets, shotText, type Theme } from "../skills/render-themed/schema.ts";
 import { focusCamera, shotAnim } from "../skills/render-themed/shots.ts";
 
@@ -101,6 +102,16 @@ describe("render-subject", () => {
     assert.ok(cam.bx <= 0 && cam.bx >= 1080 - 1.6 * 1080);
     assert.ok(cam.by <= 0 && cam.by >= 1920 - 1.6 * 1920);
     assert.equal(cam.by, 0);
+  });
+
+  it("write three, pick one: a later draft is told the earlier hook and last line, and the judge must score every draft", () => {
+    const script = { beats: [{ voiceover: "Wine students fell for one glass. It was 2001." }, { voiceover: "They wrote jam. The eyes saw red, so the nose smelled red." }] } as unknown as Parameters<typeof hookAndEnding>[0];
+    assert.deepEqual(hookAndEnding(script), { hook: "Wine students fell for one glass.", ending: "The eyes saw red, so the nose smelled red." });
+    const scored = (drafts: number[], pick: number) => ({ schema: "script-pick/v1", scores: drafts.map((d) => ({ draft: d, hook: 3, story: 3, ending: 3, loop: 3, note: "ok" })), pick, why: "best ending" });
+    assert.deepEqual(pickErrors(scored([1, 2, 3], 2), 3), []);
+    assert.match(pickErrors(scored([1, 2], 2), 3)[0], /each draft 1–3 exactly once/);
+    assert.match(pickErrors(scored([1, 2, 3], 4), 3)[0], /one of the drafts/);
+    assert.ok(pickErrors({ ...scored([1, 2, 3], 1), scores: [{ draft: 1, hook: 9, story: 3, ending: 3, loop: 3, note: "x" }] }, 3).length > 0);
   });
 
   it("counts a number up to its value and leaves other values alone", () => {

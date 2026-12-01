@@ -27,6 +27,7 @@ import type { Script } from "../skills/write-script/schema.ts";
 import { readFactcheck, writeFactcheck } from "./factcheck.ts";
 import { claimsOutsideDossier, readDossier, researchPath, researchTask } from "./research.ts";
 import { currentScriptReview, recordFailedReview, scriptReviewPath, scriptReviewTask, type ScriptReview } from "./script-review.ts";
+import { writeAndPick } from "./script-pick.ts";
 import { DEFAULT_CLAUSE_PAUSE, DEFAULT_SENTENCE_PAUSE, checkScript, factualHash, hookLimit, wordBudget, type SeriesData } from "./script-check.ts";
 import { newStoryboard, readStoryboard, storyboardApproved, storyboardPath, writeStoryboard, type CaptionSettings } from "./storyboard.ts";
 
@@ -161,8 +162,15 @@ export async function makeEpisode(ws: Workspace, opts: MakeEpisodeOptions): Prom
   // 2. Script
   if (!existsSync(scriptPath) || redo.has("script")) {
     mark(ep, "script", "waiting");
-    log(`• script: preparing the writing task (${llm})`);
-    await runTask(ws, scriptTask(ws, ep, series), llm);
+    // An API writer drafts it three times with different hooks and endings, and a judge keeps the best one.
+    // A revision the fact-check asked for changes one script, so it stays a single rewrite; the agent writes one by hand.
+    const revisingFactcheck = readFactcheck(ep.dir)?.status === "changes-requested" && existsSync(scriptPath);
+    if (llm !== "agent" && !revisingFactcheck) {
+      await writeAndPick(ws, ep, series, llm, (out, draft) => scriptTask(ws, ep, series, undefined, { out, ...draft }), log);
+    } else {
+      log(`• script: preparing the writing task (${llm})`);
+      await runTask(ws, scriptTask(ws, ep, series), llm);
+    }
     commitPaths(ws, [ep.dir], `${channel.slug}: script for ${ep.state.id}`);
   }
   let script = readScript(ep);
@@ -403,7 +411,7 @@ function pickIdea(channel: Channel, series: string, wanted?: string): Idea {
 
 /** The writing task: AGENTS.md + this channel's files + only the skills this series uses. */
 /** `fix`: a failed review of the script now in script.json, which this rewrite fixes. */
-export function scriptTask(ws: Workspace, ep: EpisodeRef, series: SeriesData, fix?: ScriptReview): Task {
+export function scriptTask(ws: Workspace, ep: EpisodeRef, series: SeriesData, fix?: ScriptReview, draft?: { out: string; n: number; of: number; earlier: { hook: string; ending: string }[] }): Task {
   const ch = ep.channel;
   const skills = [series.skills.script, ...series.skills.render, series.skills.captions];
   const known = new Set(listSkills(ws).map((s) => s.name));
@@ -466,7 +474,7 @@ Follow \`skills/${series.skills.script}/SKILL.md\` exactly. In particular:
 ${lang.code === "en" ? "" : `
 0. **Language: ${lang.name}.** Write everything the viewer hears or reads in ${lang.name} (${lang.native}): every voiceover line, any words in a visual, and \`publish\` (title, description, hashtags). ${lang.style ?? ""} Claims are written in ${lang.name} too; their sources may be in any language. The house rules about contractions and English examples apply in spirit: short spoken sentences, everyday words.
 `}
-1. **Point.** Before any line, fill \`angle\` (step 0 of the skill): the one sentence this video argues, proving the channel's **Belief** again (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}); who has something at stake; the turn; and the takeaway, what the viewer understands once the story is told (What the viewer gets: ${JSON.stringify(bodySection(ch.doc.md.body, "What the viewer gets"))}). Tell the story plainly, in the order it happened, through the person with something at stake, up to the turn, and end the last beat on what happened, so the story makes the takeaway plain. Never tell the viewer what to do, feel or believe: no advice, no "next time…", no "trust yourself", no moral. Cut any fact that doesn't serve the point.
+1. **Point.** Before any line, fill \`angle\` (step 0 of the skill): the one sentence this video argues, proving the channel's **Belief** again (${JSON.stringify(bodySection(ch.doc.md.body, "Belief"))}); who has something at stake; the turn; and the takeaway, what the viewer understands once the story is told (What the viewer gets: ${JSON.stringify(bodySection(ch.doc.md.body, "What the viewer gets"))}). Open on a hook that makes a stranger ask how or why, without giving the turn away. Tell the middle plainly, in the order it happened, through the person with something at stake, up to the turn. End on one short line (about ten words or fewer) that says what happened and lands, reusing a word or image from the hook, so the ending closes what the hook opened (the skill's step 0 shows how). Never tell the viewer what to do, feel or believe: no advice, no "next time…", no "trust yourself", no moral. Cut any fact that doesn't serve the point.
 2. **Structure.** Use the series beats in this exact order: ${series.beats.map((b) => `\`${b.id}\``).join(" → ")}. Each beat's purpose is in the series file.
 3. **Length.** The series runs ${min}–${max}s. ${lengthNote}
 4. **Hook.** The first sentence must be **${hook.max} ${hook.unit} or fewer** (spoken, numbers said as words) so it lands within ${ws.config.hook.hook_line_ends_by_seconds}s. There is no headline: the captions are the only words on screen, so don't write \`on_screen_text\`.
@@ -477,20 +485,22 @@ ${lang.code === "en" ? "" : `
 9. **Learnings.** Apply what \`learnings.md\` says worked or failed for this channel.
 10. **Publish metadata.** Fill \`publish\` (title, description, up to 5 hashtags). Don't add AI-label text — the engine adds the AI disclosure fields itself.
 ${revising ? `11. **This is a revision.** \`${ws.rel(scriptPath)}\` is the script that was fact-checked. Make the change the fact-check asked for (below) and keep everything else as it is. If it asks for something the house rules forbid, leave that part as it is.\n` : ""}${fix ? `${revising ? 12 : 11}. **This fixes a failed review.** \`${ws.rel(scriptPath)}\` is the script the review read. Fix every problem it found (below) and keep everything else as it is: change no other line, and add no fact, name or detail the fixes don't need. A fix still uses only facts allowed above.\n` : ""}
-Write the JSON to \`${ws.rel(scriptPath)}\` (schema \`script/v1\`, documented in the write-script skill).
+${draft ? `\n**Draft ${draft.n} of ${draft.of}.** A judge reads every draft and keeps the one a viewer would most likely watch to the end. ${draft.earlier.length ? `Tell the same story from the same facts, with a different hook and a different last line from the earlier drafts (don't reuse their wording):\n${draft.earlier.map((e, k) => `- draft ${k + 1}: hook "${e.hook}" … last line "${e.ending}"`).join("\n")}` : "Make the hook and the last line the strongest you can."}\n` : ""}
+Write the JSON to \`${ws.rel(draft?.out ?? scriptPath)}\` (schema \`script/v1\`, documented in the write-script skill).
 `;
+  const out = draft?.out ?? scriptPath;
   return {
-    id: "script",
-    title: `Write the script for ${ep.state.id}`,
+    id: draft ? `script-draft-${draft.n}` : "script",
+    title: draft ? `Write draft ${draft.n} of ${draft.of} of the script for ${ep.state.id}` : `Write the script for ${ep.state.id}`,
     dir: ep.dir,
     context: ctx,
     instructions,
-    outputs: [{ path: scriptPath, format: "json", description: "the episode script (script/v1)" }],
+    outputs: [{ path: out, format: "json", description: draft ? `draft ${draft.n} of the episode script (script/v1)` : "the episode script (script/v1)" }],
     next: `./engine make episode --channel ${ch.slug} --series ${ep.series}`,
     // Written from a dossier, the facts are already looked up: no searches.
     ...(fromDossier ? {} : { research: { maxSearches: 8 } }),
     check: () => {
-      const r = checkScript(ws, readJson(scriptPath), { channel: ep.channel, series: ep.series, idea: ep.state.idea });
+      const r = checkScript(ws, readJson(out), { channel: ep.channel, series: ep.series, idea: ep.state.idea });
       // Scripts from before angles still load; a new one says what it argues (makeEpisode refuses one without).
       return [
         ...r.errors,
